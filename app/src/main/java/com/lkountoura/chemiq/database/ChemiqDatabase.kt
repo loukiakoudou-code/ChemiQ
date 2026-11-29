@@ -5,12 +5,15 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.lkountoura.chemiq.database.dao.EquationDao
 import com.lkountoura.chemiq.database.dao.MatchPairDao
+import com.lkountoura.chemiq.database.dao.PeriodicDao
 import com.lkountoura.chemiq.database.dao.QuestionDao
 import com.lkountoura.chemiq.database.dao.QuizSelectionsDao
 import com.lkountoura.chemiq.database.dao.ResultDao
+import com.lkountoura.chemiq.database.entities.ElementEntity
 import com.lkountoura.chemiq.database.entities.EquationEntity
 import com.lkountoura.chemiq.database.entities.GameResultEntity
 import com.lkountoura.chemiq.database.entities.MatchPairEntity
+import com.lkountoura.chemiq.database.entities.PeriodicQuestionEntity
 import com.lkountoura.chemiq.database.entities.QuestionEntity
 import com.lkountoura.chemiq.database.entities.ReviewQuestionEntity
 import com.lkountoura.chemiq.database.entities.XpEntity
@@ -24,8 +27,10 @@ import com.lkountoura.chemiq.database.entities.XpEntity
         XpEntity::class,
         MatchPairEntity::class,
         EquationEntity::class,
+        ElementEntity::class,
+        PeriodicQuestionEntity::class,
 
-    ], version = 5, exportSchema = false
+    ], version = 6, exportSchema = false
 )
 abstract class ChemiqDatabase : RoomDatabase() {
     abstract fun unitDao(): QuizSelectionsDao
@@ -34,4 +39,5 @@ abstract class ChemiqDatabase : RoomDatabase() {
     abstract fun matchPairDao(): MatchPairDao
 
     abstract fun equationDao(): EquationDao
+    abstract fun periodicDao(): PeriodicDao
 }

@@ -13,6 +13,12 @@ import com.lkountoura.chemiq.data.repository.match_pair.MatchPairRemoteDataSourc
 import com.lkountoura.chemiq.data.repository.match_pair.MatchPairRemoteDataSourceImpl
 import com.lkountoura.chemiq.data.repository.match_pair.MatchPairRepository
 import com.lkountoura.chemiq.data.repository.match_pair.MatchPairRepositoryImpl
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicLocalDataSource
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicLocalDataSourceImpl
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicRemoteDataSource
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicRemoteDataSourceImpl
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicRepository
+import com.lkountoura.chemiq.data.repository.periodic.PeriodicRepositoryImpl
 import com.lkountoura.chemiq.data.repository.question.QuestionLocalDataSource
 import com.lkountoura.chemiq.data.repository.question.QuestionLocalDataSourceImpl
 import com.lkountoura.chemiq.data.repository.question.QuestionRemoteDataSource
@@ -39,6 +45,12 @@ import com.lkountoura.chemiq.usecase.matchPairsUseCase.FetchMatchPairsUseCase
 import com.lkountoura.chemiq.usecase.matchPairsUseCase.FetchMatchPairsUseCaseImpl
 import com.lkountoura.chemiq.usecase.matchPairsUseCase.ObserveMatchPairsUseCase
 import com.lkountoura.chemiq.usecase.matchPairsUseCase.ObserveMatchPairsUseCaseImpl
+import com.lkountoura.chemiq.usecase.periodicUseCase.FetchPeriodicDataUseCase
+import com.lkountoura.chemiq.usecase.periodicUseCase.FetchPeriodicDataUseCaseImpl
+import com.lkountoura.chemiq.usecase.periodicUseCase.ObserveElementsUseCase
+import com.lkountoura.chemiq.usecase.periodicUseCase.ObserveElementsUseCaseImpl
+import com.lkountoura.chemiq.usecase.periodicUseCase.ObservePeriodicQuestionsUseCase
+import com.lkountoura.chemiq.usecase.periodicUseCase.ObservePeriodicQuestionsUseCaseImpl
 import com.lkountoura.chemiq.usecase.questionsUseCase.FetchQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveAllQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveAllQuestionsUseCaseImpl
@@ -251,5 +263,41 @@ abstract class FeatureBindsModule {
     abstract fun bindCalculateAtomsUseCase(
         calculateAtomsUseCaseImpl: CalculateAtomsUseCaseImpl
     ): CalculateAtomsUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindPeriodicRepository(
+        periodicRepositoryImpl: PeriodicRepositoryImpl
+    ): PeriodicRepository
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindPeriodicRemoteDataSource(
+        periodicRemoteDataSourceImpl: PeriodicRemoteDataSourceImpl
+    ): PeriodicRemoteDataSource
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindPeriodicLocalDataSource(
+        periodicLocalDataSourceImpl: PeriodicLocalDataSourceImpl
+    ): PeriodicLocalDataSource
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindFetchPeriodicDataUseCase(
+        fetchPeriodicDataUseCaseImpl: FetchPeriodicDataUseCaseImpl
+    ): FetchPeriodicDataUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObserveElementsUseCase(
+        observeElementsUseCaseImpl: ObserveElementsUseCaseImpl
+    ): ObserveElementsUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObservePeriodicQuestionsUseCase(
+        observePeriodicQuestionsUseCaseImpl: ObservePeriodicQuestionsUseCaseImpl
+    ): ObservePeriodicQuestionsUseCase
 
 }
