@@ -122,6 +122,7 @@ class ResultScreenProvider @Inject constructor() {
             "timeAttack" -> "Time Attack"
             "matching" -> "Αντιστοίχιση"
             "balancing" -> "Ισοστάθμιση"
+            "periodic" -> "Περιοδικός Πίνακας"
             else -> result.game
         }
         val difficulty = when (result.difficulty) {

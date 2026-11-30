@@ -16,10 +16,13 @@ import com.lkountoura.chemiq.navigation.routes.TopicSelect
 import com.lkountoura.chemiq.ui.screen.BalancingScreen
 import com.lkountoura.chemiq.ui.screen.Home.HomeScreen
 import com.lkountoura.chemiq.ui.screen.MatchingScreen
+import com.lkountoura.chemiq.ui.screen.PeriodicTableScreen
+import com.lkountoura.chemiq.ui.screen.PeriodicTableScreenEvents
 import com.lkountoura.chemiq.ui.screen.QuestionScreen
 import com.lkountoura.chemiq.ui.screen.QuizSelectionScreen
 import com.lkountoura.chemiq.ui.screen.ResultScreen
 import com.lkountoura.chemiq.ui.screen.TimeAttackScreen
+import com.lkountoura.chemiq.ui.state.PeriodicTableScreenState
 import com.lkountoura.chemiq.viewmodel.BalancingNavigation
 import com.lkountoura.chemiq.viewmodel.HomeNavigation
 import com.lkountoura.chemiq.viewmodel.MatchingNavigation
@@ -129,6 +132,10 @@ fun ChemiQNavHost(
 
                             "balancing" -> navController.popBackStack<Home>(inclusive = false)
 
+                            "periodic" -> navController.navigate(PeriodicTable) {
+                                popUpTo<Results> { inclusive = true }
+                            }
+
                             else -> navController.popBackStack<TopicSelect>(inclusive = false)
                         }
 
@@ -169,6 +176,14 @@ fun ChemiQNavHost(
                             }
                     }
                 }
+            )
+        }
+        composable<PeriodicTable> {
+            PeriodicTableScreen(
+                uiState = PeriodicTableScreenState.Empty,
+                events = PeriodicTableScreenEvents(
+                    onBackPressed = { navController.popBackStack() }
+                )
             )
         }
     }
