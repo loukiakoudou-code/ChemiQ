@@ -17,15 +17,14 @@ import com.lkountoura.chemiq.ui.screen.BalancingScreen
 import com.lkountoura.chemiq.ui.screen.Home.HomeScreen
 import com.lkountoura.chemiq.ui.screen.MatchingScreen
 import com.lkountoura.chemiq.ui.screen.PeriodicTableScreen
-import com.lkountoura.chemiq.ui.screen.PeriodicTableScreenEvents
 import com.lkountoura.chemiq.ui.screen.QuestionScreen
 import com.lkountoura.chemiq.ui.screen.QuizSelectionScreen
 import com.lkountoura.chemiq.ui.screen.ResultScreen
 import com.lkountoura.chemiq.ui.screen.TimeAttackScreen
-import com.lkountoura.chemiq.ui.state.PeriodicTableScreenState
 import com.lkountoura.chemiq.viewmodel.BalancingNavigation
 import com.lkountoura.chemiq.viewmodel.HomeNavigation
 import com.lkountoura.chemiq.viewmodel.MatchingNavigation
+import com.lkountoura.chemiq.viewmodel.PeriodicTableNavigation
 import com.lkountoura.chemiq.viewmodel.QuestionNavigation
 import com.lkountoura.chemiq.viewmodel.ResultNavigation
 import com.lkountoura.chemiq.viewmodel.TimeAttackNavigation
@@ -180,10 +179,17 @@ fun ChemiQNavHost(
         }
         composable<PeriodicTable> {
             PeriodicTableScreen(
-                uiState = PeriodicTableScreenState.Empty,
-                events = PeriodicTableScreenEvents(
-                    onBackPressed = { navController.popBackStack() }
-                )
+                onNavigate = { event ->
+                    when (event) {
+                        PeriodicTableNavigation.Back ->
+                            navController.popBackStack<Home>(inclusive = false)
+
+                        PeriodicTableNavigation.End ->
+                            navController.navigate(Results) {
+                                popUpTo<PeriodicTable> { inclusive = true }
+                            }
+                    }
+                }
             )
         }
     }
