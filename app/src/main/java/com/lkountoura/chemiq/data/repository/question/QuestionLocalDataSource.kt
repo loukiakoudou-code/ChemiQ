@@ -28,6 +28,9 @@ interface QuestionLocalDataSource {
 
     fun observeAllQuestions(): Flow<List<QuestionEntity>>
 
+    fun observeReviewQuestions(): Flow<List<ReviewQuestionEntity>>
+    suspend fun deleteReviewQuestion(game: String, questionId: Int)
+
 }
 
 class QuestionLocalDataSourceImpl @Inject constructor(
@@ -41,7 +44,7 @@ class QuestionLocalDataSourceImpl @Inject constructor(
     }
 
     override suspend fun storeResults(results: GameResultEntity) {
-        withContext(Dispatchers.IO){
+        withContext(Dispatchers.IO) {
             dao.storeResults(results)
         }
     }
@@ -74,5 +77,15 @@ class QuestionLocalDataSourceImpl @Inject constructor(
 
     override fun observeAllQuestions(): Flow<List<QuestionEntity>> {
         return dao.observeAllQuestions()
+    }
+
+    override fun observeReviewQuestions(): Flow<List<ReviewQuestionEntity>> {
+        return dao.observeReviewQuestions()
+    }
+
+    override suspend fun deleteReviewQuestion(game: String, questionId: Int) {
+        withContext(Dispatchers.IO) {
+            dao.deleteReviewQuestion(game = game, questionId = questionId)
+        }
     }
 }

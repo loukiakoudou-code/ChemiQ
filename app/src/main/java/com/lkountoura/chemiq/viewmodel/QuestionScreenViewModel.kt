@@ -109,7 +109,10 @@ class QuestionScreenViewModel @Inject constructor(
 
         if (answeredAttempt.isCorrect(answeredAttempt.currentIndex) == false) {
             viewModelScope.launch {
-                storeWrongAnswerUseCase.execute(questionId = answeredAttempt.currentQuestion.id)
+                storeWrongAnswerUseCase.execute(
+                    game = "quiz",
+                    questionId = answeredAttempt.currentQuestion.id
+                )
             }
         }
 

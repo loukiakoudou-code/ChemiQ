@@ -2,7 +2,6 @@ package com.lkountoura.chemiq.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import com.lkountoura.chemiq.database.entities.GameResultEntity
@@ -17,8 +16,11 @@ interface QuestionDao {
     @Upsert
     fun storeQuestions(questions: List<QuestionEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Upsert
     fun storeReviewQuestion(reviewQuestion: ReviewQuestionEntity)
+    
+    @Query("DELETE FROM review_question WHERE game = :game AND questionId = :questionId")
+    fun deleteReviewQuestion(game: String, questionId: Int)
 
     @Upsert
     fun storeResults(results: GameResultEntity)
@@ -34,4 +36,7 @@ interface QuestionDao {
 
     @Query("SELECT COUNT(*) FROM review_question")
     fun observeReviewQuestionsCount(): Flow<Int>
+
+    @Query("SELECT * FROM review_question")
+    fun observeReviewQuestions(): Flow<List<ReviewQuestionEntity>>
 }
