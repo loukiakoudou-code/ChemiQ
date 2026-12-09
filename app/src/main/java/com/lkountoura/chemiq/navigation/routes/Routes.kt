@@ -18,7 +18,12 @@ object Settings
 data class TopicSelect(val game: String)
 
 @Serializable
-data class Question(val topicId: Int, val difficulty: String, val unitTitle: String)
+data class Question(
+    val topicId: Int,
+    val difficulty: String,
+    val unitTitle: String,
+    val isReview: Boolean = false
+)
 
 @Serializable
 object Results

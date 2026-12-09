@@ -2,9 +2,9 @@ package com.lkountoura.chemiq.ui.component.periodicPage
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,20 +52,22 @@ fun ElementCell(
             .alpha(alpha)
             .clip(RoundedCornerShape(5.dp))
             .background(backgroundColor)
-            .clickable(enabled = onPressed != null) { onPressed?.invoke(state.tag) }
-            .padding(top = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .clickable(enabled = onPressed != null) { onPressed?.invoke(state.tag) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = state.number,
             color = numberColor,
             fontSize = 6.5.sp,
+            lineHeight = 8.sp,
             fontWeight = FontWeight.Medium
         )
         Text(
             text = state.symbol,
             color = symbolColor,
             fontSize = 10.sp,
+            lineHeight = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
     }

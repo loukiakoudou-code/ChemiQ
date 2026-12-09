@@ -11,6 +11,7 @@ import com.lkountoura.chemiq.navigation.routes.Matching
 import com.lkountoura.chemiq.navigation.routes.PeriodicTable
 import com.lkountoura.chemiq.navigation.routes.Question
 import com.lkountoura.chemiq.navigation.routes.Results
+import com.lkountoura.chemiq.navigation.routes.Review
 import com.lkountoura.chemiq.navigation.routes.TimeAttack
 import com.lkountoura.chemiq.navigation.routes.TopicSelect
 import com.lkountoura.chemiq.ui.screen.BalancingScreen
@@ -20,6 +21,7 @@ import com.lkountoura.chemiq.ui.screen.PeriodicTableScreen
 import com.lkountoura.chemiq.ui.screen.QuestionScreen
 import com.lkountoura.chemiq.ui.screen.QuizSelectionScreen
 import com.lkountoura.chemiq.ui.screen.ResultScreen
+import com.lkountoura.chemiq.ui.screen.ReviewScreen
 import com.lkountoura.chemiq.ui.screen.TimeAttackScreen
 import com.lkountoura.chemiq.viewmodel.BalancingNavigation
 import com.lkountoura.chemiq.viewmodel.HomeNavigation
@@ -27,6 +29,7 @@ import com.lkountoura.chemiq.viewmodel.MatchingNavigation
 import com.lkountoura.chemiq.viewmodel.PeriodicTableNavigation
 import com.lkountoura.chemiq.viewmodel.QuestionNavigation
 import com.lkountoura.chemiq.viewmodel.ResultNavigation
+import com.lkountoura.chemiq.viewmodel.ReviewNavigation
 import com.lkountoura.chemiq.viewmodel.TimeAttackNavigation
 
 
@@ -58,6 +61,22 @@ fun ChemiQNavHost(
 
                         is HomeNavigation.Balancing ->
                             navController.navigate(Balancing(difficulty = event.difficulty))
+                    }
+                }
+            )
+        }
+        composable<Review> {
+            ReviewScreen(
+                onNavigate = { event ->
+                    when (event) {
+                        ReviewNavigation.StartReview -> navController.navigate(
+                            Question(
+                                topicId = 0,
+                                difficulty = "0",
+                                unitTitle = "Επανάληψη λαθών",
+                                isReview = true
+                            )
+                        )
                     }
                 }
             )
@@ -135,11 +154,15 @@ fun ChemiQNavHost(
                                 popUpTo<Results> { inclusive = true }
                             }
 
+                            "review" -> navController.navigate(Review) {
+                                popUpTo<Home> { inclusive = false }
+                            }
+
                             else -> navController.popBackStack<TopicSelect>(inclusive = false)
                         }
 
-                        ResultNavigation.Review -> {
-//                            // οθόνη Επανάληψης (Figma 08) – προς το παρόν δεν κάνει τίποτα
+                        ResultNavigation.Review -> navController.navigate(Review) {
+                            popUpTo<Home> { inclusive = false }
                         }
                     }
                 }

@@ -63,10 +63,14 @@ class ResultScreenProvider @Inject constructor() {
                     _buttonLayout = ButtonLayout.THREE_BUTTON
                 )
             } else {
+                var secondaryText = "Ξαναπαίξε"
+                if (result.game == "review") {
+                    secondaryText = "Πίσω στα κουτιά"
+                }
                 ButtonState(
                     tag = "restart",
                     _mainButtonText = "Αρχική",
-                    _secondaryButtonText = "Ξαναπαίξε",
+                    _secondaryButtonText = secondaryText,
                     _buttonLayout = ButtonLayout.TWO_BUTTON
                 )
             },
@@ -123,6 +127,7 @@ class ResultScreenProvider @Inject constructor() {
             "matching" -> "Αντιστοίχιση"
             "balancing" -> "Ισοστάθμιση"
             "periodic" -> "Περιοδικός Πίνακας"
+            "review" -> "Επανάληψη λαθών"
             else -> result.game
         }
         val difficulty = when (result.difficulty) {

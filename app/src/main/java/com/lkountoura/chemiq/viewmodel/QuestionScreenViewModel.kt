@@ -5,12 +5,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.lkountoura.chemiq.data.dto.QuestionDTO
+import com.lkountoura.chemiq.data.dto.ReviewQuestionDTO
 import com.lkountoura.chemiq.navigation.routes.Question
 import com.lkountoura.chemiq.provider.QuestionScreenProvider
 import com.lkountoura.chemiq.ui.state.QuestionScreenState
 import com.lkountoura.chemiq.usecase.questionsUseCase.FetchQuestionsUseCase
+import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveAllQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveQuestionsUseCase
+import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.StoreResultsUseCase
+import com.lkountoura.chemiq.usecase.questionsUseCase.StoreReviewAnswerUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.StoreWrongAnswerUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.StoreXpUseCase
 import com.lkountoura.chemiq.viewmodel.helpers.QuizAttempt
@@ -40,6 +45,9 @@ class QuestionScreenViewModel @Inject constructor(
     val storeWrongAnswerUseCase: StoreWrongAnswerUseCase,
     val storeResultsUseCase: StoreResultsUseCase,
     val storeXpUseCase: StoreXpUseCase,
+    val observeAllQuestionsUseCase: ObserveAllQuestionsUseCase,
+    val observeReviewQuestionsUseCase: ObserveReviewQuestionsUseCase,
+    val storeReviewAnswerUseCase: StoreReviewAnswerUseCase,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<Question>()
     private val difficulty = route.difficulty.toIntOrNull() ?: 2
@@ -56,6 +64,8 @@ class QuestionScreenViewModel @Inject constructor(
 
     private var attempt: QuizAttempt? = null
 
+    private var reviewQuestions: List<ReviewQuestionDTO> = emptyList()
+
     init {
         fetchQuestions()
     }
@@ -68,17 +78,25 @@ class QuestionScreenViewModel @Inject constructor(
     }
 
     private suspend fun loadAttempt() {
-        val pool = observeQuestionsUseCase.execute(
-            unitId = route.topicId,
-            difficulty = difficulty
-        ).first()
+        var pool: List<QuestionDTO>
+        var size = QUIZ_SIZE
+
+        if (route.isReview) {
+            pool = loadReviewPool()
+            size = pool.size
+        } else {
+            pool = observeQuestionsUseCase.execute(
+                unitId = route.topicId,
+                difficulty = difficulty
+            ).first()
+        }
 
         val loadedAttempt = QuizAttempt.restore(
             pool = pool,
             questionIds = savedStateHandle[KEY_QUESTION_IDS],
             currentIndex = savedStateHandle[KEY_CURRENT_INDEX],
             selectedOptions = savedStateHandle[KEY_SELECTED_OPTIONS]
-        ) ?: QuizAttempt.draw(pool = pool, size = QUIZ_SIZE)
+        ) ?: QuizAttempt.draw(pool = pool, size = size)
 
         if (loadedAttempt.questions.isEmpty()) {
             _uiState.update { provider.provideEmpty() }
@@ -86,6 +104,36 @@ class QuestionScreenViewModel @Inject constructor(
         }
 
         updateAttempt(loadedAttempt)
+    }
+
+
+    private suspend fun loadReviewPool(): List<QuestionDTO> {
+        val allQuestions = observeAllQuestionsUseCase.execute().first()
+        reviewQuestions = observeReviewQuestionsUseCase.execute().first()
+
+        val pool = mutableListOf<QuestionDTO>()
+
+        for (question in allQuestions) {
+            for (reviewQuestion in reviewQuestions) {
+                if (reviewQuestion.game == "quiz" &&
+                    reviewQuestion.questionId == question.id &&
+                    reviewQuestion.isDueToday
+                ) {
+                    pool.add(question)
+                }
+            }
+        }
+
+        return pool
+    }
+
+    private fun findBox(questionId: Int): Int {
+        for (reviewQuestion in reviewQuestions) {
+            if (reviewQuestion.game == "quiz" && reviewQuestion.questionId == questionId) {
+                return reviewQuestion.box
+            }
+        }
+        return 1
     }
 
     fun onScreenStarted() {
@@ -107,11 +155,23 @@ class QuestionScreenViewModel @Inject constructor(
 
         updateAttempt(answeredAttempt)
 
-        if (answeredAttempt.isCorrect(answeredAttempt.currentIndex) == false) {
+        val questionId = answeredAttempt.currentQuestion.id
+        val isCorrect = answeredAttempt.isCorrect(answeredAttempt.currentIndex) == true
+
+        if (route.isReview) {
+            viewModelScope.launch {
+                storeReviewAnswerUseCase.execute(
+                    game = "quiz",
+                    questionId = questionId,
+                    box = findBox(questionId),
+                    isCorrect = isCorrect
+                )
+            }
+        } else if (isCorrect == false) {
             viewModelScope.launch {
                 storeWrongAnswerUseCase.execute(
                     game = "quiz",
-                    questionId = answeredAttempt.currentQuestion.id
+                    questionId = questionId
                 )
             }
         }
@@ -123,23 +183,33 @@ class QuestionScreenViewModel @Inject constructor(
 
     private fun finishAttempt(finishedAttempt: QuizAttempt) {
         val timeMs = dwell.finish(SystemClock.elapsedRealtime())
-        val xp = XpRules.quizTotal(
+
+        var game = "quiz"
+        var unitTitle: String? = route.unitTitle
+        var gameDifficulty: Int? = difficulty
+        var xp = XpRules.quizTotal(
             correct = finishedAttempt.correctCount,
             total = finishedAttempt.questions.size,
             difficulty = difficulty
         )
 
+        if (route.isReview) {
+            game = "review"
+            unitTitle = null
+            gameDifficulty = null
+            xp = XpRules.reviewTotal(correct = finishedAttempt.correctCount)
+        }
+
         viewModelScope.launch {
-            // Πρώτα τα XP: όταν η οθόνη αποτελεσμάτων δει το νέο αποτέλεσμα, τα XP είναι ήδη γραμμένα.
             storeXpUseCase.execute(xpEarned = xp)
             storeResultsUseCase.execute(
                 time = timeMs,
                 seri = finishedAttempt.bestStreak,
                 correctAnswers = finishedAttempt.correctCount,
                 answeredCount = finishedAttempt.questions.size,
-                game = "quiz",
-                unitTitle = route.unitTitle,
-                difficulty = difficulty
+                game = game,
+                unitTitle = unitTitle,
+                difficulty = gameDifficulty
             )
         }
     }

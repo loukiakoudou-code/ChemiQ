@@ -9,22 +9,39 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lkountoura.chemiq.ui.component.common.ButtonActionsEvents
 import com.lkountoura.chemiq.ui.component.common.ChemiQButton
 import com.lkountoura.chemiq.ui.component.reviewPage.LeitnerBoxCard
 import com.lkountoura.chemiq.ui.component.reviewPage.ReviewTodayCard
-import com.lkountoura.chemiq.ui.state.ReviewScreenState
+import com.lkountoura.chemiq.viewmodel.ReviewNavigation
+import com.lkountoura.chemiq.viewmodel.ReviewScreenViewModel
 
 @Composable
 fun ReviewScreen(
-    uiState: ReviewScreenState,
-    events: ReviewScreenEvents,
+    viewModel: ReviewScreenViewModel = hiltViewModel(),
+    onNavigate: (ReviewNavigation) -> Unit,
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.navigation.collect { event ->
+            onNavigate(event)
+        }
+    }
+
+    val events = ReviewScreenEvents(
+        onStartPressed = { viewModel.onStartPressed() }
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
