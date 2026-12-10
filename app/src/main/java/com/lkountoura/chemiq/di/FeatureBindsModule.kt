@@ -77,6 +77,8 @@ import com.lkountoura.chemiq.usecase.resultUseCase.GetXpUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.GetXpUseCaseImpl
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCaseImpl
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCase
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -116,6 +118,12 @@ abstract class FeatureBindsModule {
     abstract fun bindGetXpUseCase(
         getXpUseCaseImpl: GetXpUseCaseImpl
     ): GetXpUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObserveTotalXpUseCase(
+        observeTotalXpUseCaseImpl: ObserveTotalXpUseCaseImpl
+    ): ObserveTotalXpUseCase
 
     @Binds
     @ViewModelScoped

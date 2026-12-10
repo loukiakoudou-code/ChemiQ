@@ -9,15 +9,21 @@ import com.lkountoura.chemiq.ui.component.common.ButtonState
 import com.lkountoura.chemiq.ui.component.homePage.GamePanelState
 import com.lkountoura.chemiq.ui.component.homePage.GameTabState
 import com.lkountoura.chemiq.ui.component.homePage.HeaderState
+import com.lkountoura.chemiq.ui.component.homePage.HomeLevelCardState
 import com.lkountoura.chemiq.ui.component.homePage.ReviewBannerState
 import com.lkountoura.chemiq.ui.component.unitSelectionPage.DifficultyBoxState
 import com.lkountoura.chemiq.ui.component.unitSelectionPage.DifficultyPanelState
 import com.lkountoura.chemiq.ui.state.HomeScreenState
+import com.lkountoura.chemiq.xp.Levels
 import javax.inject.Inject
 
 class HomeScreenProvider @Inject constructor() {
 
-    fun provideData(reviewQuestionsCount: Int = 0): HomeScreenState.Data {
+    fun provideData(
+        reviewQuestionsCount: Int = 0,
+        reviewTodayCount: Int = 0,
+        totalXp: Int = 0
+    ): HomeScreenState.Data {
 
         val quiz = GameTabState(tag = "quiz").setGameState(
             title = "Quiz",
@@ -65,12 +71,13 @@ class HomeScreenProvider @Inject constructor() {
                 helpText = "Καλώς ήρθες πίσω!", // να διορθωθεί ανάλογα με το seridays
                 seriDays = "5 μέρες" //να διορθωθεί, θα το παίρνουμε από το json
             ),
+            levelCardState = provideLevelCardState(totalXp),
             gamePanelState = GamePanelState(
                 gameTabs = listOf(quiz, timeAttack, periodic, balance, match),
                 text = "Παιχνίδια",
                 helpText = "5 τρόποι εξάσκησης"
             ),
-            reviewBannerState = provideReviewBannerState(reviewQuestionsCount),
+            reviewBannerState = provideReviewBannerState(reviewQuestionsCount, reviewTodayCount),
             isBottomSheetOpen = false,
             difficultySheetState = provideDifficultySheetState(difficulty = 2)
         )
@@ -148,7 +155,10 @@ class HomeScreenProvider @Inject constructor() {
     }
 
 
-    private fun provideReviewBannerState(reviewQuestionsCount: Int): ReviewBannerState? {
+    private fun provideReviewBannerState(
+        reviewQuestionsCount: Int,
+        reviewTodayCount: Int
+    ): ReviewBannerState? {
         if (reviewQuestionsCount <= 0) return null
 
         val title = if (reviewQuestionsCount == 1) {
@@ -159,7 +169,21 @@ class HomeScreenProvider @Inject constructor() {
 
         return ReviewBannerState(
             title = title,
-            description = "Επανάληψη λαθών"
+            description = "Επανάληψη λαθών ($reviewTodayCount για σήμερα)"
+        )
+    }
+
+    private fun provideLevelCardState(totalXp: Int): HomeLevelCardState {
+        val level = Levels.levelFor(totalXp)
+        val nextLevelXp = Levels.startOf(level + 1)
+        val remaining = nextLevelXp - totalXp
+
+        return HomeLevelCardState(
+            level = level.toString(),
+            title = "Επίπεδο $level",
+            subtitle = "Ακόμα $remaining XP για το Επίπεδο ${level + 1}",
+            xpText = "$totalXp / $nextLevelXp XP",
+            progress = Levels.progressInLevel(totalXp)
         )
     }
 }

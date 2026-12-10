@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -35,45 +37,88 @@ fun GameTab(
     state: GameTabState,
     modifier: Modifier = Modifier,
     events: GameTabEvents? = null,
+    isWide: Boolean = false,
 ) {
     val onPressed = events?.onPressed
 
-    Column(
-        modifier = modifier
-            .shadow(elevation = 4.dp, shape = CardShape, spotColor = Color(0x2616132B))
-            .background(Color.White, CardShape)
-            .clickable(enabled = onPressed != null) { onPressed?.invoke(state.tag) }
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(state.boxColor, TileShape),
-            contentAlignment = Alignment.Center
+    if (isWide) {
+        Row(
+            modifier = modifier
+                .shadow(elevation = 4.dp, shape = CardShape, spotColor = Color(0x2616132B))
+                .background(Color.White, CardShape)
+                .clickable(enabled = onPressed != null) { onPressed?.invoke(state.tag) }
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            GameTabIcon(state = state)
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                GameTabTexts(state = state)
+            }
+
             Icon(
-                painter = painterResource(state.icon),
+                painter = painterResource(R.drawable.ic_arrow_left),
                 contentDescription = null,
-                tint = state.iconColor,
-                modifier = Modifier.size(24.dp)
+                tint = Color(0xFF9A97AE),
+                modifier = Modifier
+                    .size(18.dp)
+                    .rotate(180f)
             )
         }
+    } else {
+        Column(
+            modifier = modifier
+                .shadow(elevation = 4.dp, shape = CardShape, spotColor = Color(0x2616132B))
+                .background(Color.White, CardShape)
+                .clickable(enabled = onPressed != null) { onPressed?.invoke(state.tag) }
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            GameTabIcon(state = state)
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = state.title,
-                color = TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = state.description,
-                color = TextSecondary,
-                fontSize = 12.sp
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                GameTabTexts(state = state)
+            }
         }
     }
+}
+
+@Composable
+private fun GameTabIcon(state: GameTabState) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .background(state.boxColor, TileShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(state.icon),
+            contentDescription = null,
+            tint = state.iconColor,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+@Composable
+private fun GameTabTexts(state: GameTabState) {
+    Text(
+        text = state.title,
+        color = TextPrimary,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold
+    )
+    Text(
+        text = state.description,
+        color = TextSecondary,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    )
 }
 
 @Immutable

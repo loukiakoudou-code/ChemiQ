@@ -12,6 +12,8 @@ interface ResultRepository {
     fun observeResults(): Flow<GameResultDTO>
 
     suspend fun getXp(): XpDTO
+
+    fun observeTotalXp(): Flow<Int>
 }
 
 class ResultRepositoryImpl @Inject constructor(
@@ -32,5 +34,9 @@ class ResultRepositoryImpl @Inject constructor(
             xpEarned = localDataSource.getLastXp() ?: 0,
             totalXp = localDataSource.getTotalXp()
         )
+    }
+
+    override fun observeTotalXp(): Flow<Int> {
+        return localDataSource.observeTotalXp()
     }
 }

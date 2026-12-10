@@ -5,7 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lkountoura.chemiq.provider.HomeScreenProvider
 import com.lkountoura.chemiq.ui.state.HomeScreenState
-import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsCountUseCase
+import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsUseCase
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +34,8 @@ sealed interface HomeNavigation {
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val provider: HomeScreenProvider,
-    val observeReviewQuestionsCountUseCase: ObserveReviewQuestionsCountUseCase,
+    val observeReviewQuestionsUseCase: ObserveReviewQuestionsUseCase,
+    val observeTotalXpUseCase: ObserveTotalXpUseCase,
 ) : ViewModel(), HomeScreenViewModelActions {
 
     private val _navigation = Channel<HomeNavigation>()
@@ -46,21 +48,52 @@ class HomeScreenViewModel @Inject constructor(
 
     private var selectedDifficulty = 2
 
+    private var reviewCount = 0
+    private var reviewTodayCount = 0
+    private var totalXp = 0
+
     init {
         observeReviewQuestionsCount()
+        observeTotalXp()
     }
 
     private fun observeReviewQuestionsCount() {
         viewModelScope.launch {
-            observeReviewQuestionsCountUseCase.execute().collect { count ->
-                _uiState.update { oldState ->
-                    provider.provideData(reviewQuestionsCount = count).copy(
-                        isBottomSheetOpen = oldState.isBottomSheetOpen,
-                        difficultySheetState = oldState.difficultySheetState
-                    )
-                }
+            observeReviewQuestionsUseCase.execute().collect { reviewQuestions ->
+                reviewCount = reviewQuestions.size
 
+                var todayCount = 0
+                for (question in reviewQuestions) {
+                    if (question.isDueToday) {
+                        todayCount = todayCount + 1
+                    }
+                }
+                reviewTodayCount = todayCount
+
+                updateScreen()
             }
+        }
+    }
+
+    private fun observeTotalXp() {
+        viewModelScope.launch {
+            observeTotalXpUseCase.execute().collect { xp ->
+                totalXp = xp
+                updateScreen()
+            }
+        }
+    }
+
+    private fun updateScreen() {
+        _uiState.update { oldState ->
+            provider.provideData(
+                reviewQuestionsCount = reviewCount,
+                reviewTodayCount = reviewTodayCount,
+                totalXp = totalXp
+            ).copy(
+                isBottomSheetOpen = oldState.isBottomSheetOpen,
+                difficultySheetState = oldState.difficultySheetState
+            )
         }
     }
 

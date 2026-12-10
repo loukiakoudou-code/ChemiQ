@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -29,16 +30,18 @@ fun GamePanel(
     val tabEvents = GameTabEvents(onPressed = events?.onPressed)
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-
         state.text?.let { text ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(all = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(top = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = text,
@@ -47,27 +50,32 @@ fun GamePanel(
                     fontSize = 20.sp
                 )
                 state.helpText?.let { helpText ->
-                    Text(text = helpText)
+                    Text(
+                        text = helpText,
+                        color = Color(0xFF9A97AE),
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
-    }
 
-    state.gameTabs.chunked(2).forEach { rowTabs ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            rowTabs.forEach { tab ->
-                GameTab(
-                    state = tab,
-                    events = tabEvents,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                )
+        state.gameTabs.chunked(2).forEach { rowTabs ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                rowTabs.forEach { tab ->
+                    GameTab(
+                        state = tab,
+                        events = tabEvents,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        isWide = rowTabs.size == 1
+                    )
+                }
             }
         }
     }

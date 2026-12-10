@@ -15,4 +15,7 @@ interface ResultDao {
 
     @Query("SELECT COALESCE(SUM(xpEarned), 0) FROM xp")
     fun getTotalXp(): Int
+
+    @Query("SELECT COALESCE(SUM(xpEarned), 0) FROM xp")
+    fun observeTotalXp(): Flow<Int>
 }

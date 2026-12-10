@@ -13,6 +13,8 @@ interface ResultLocalDataSource {
     suspend fun getLastXp(): Int?
 
     suspend fun getTotalXp(): Int
+
+    fun observeTotalXp(): Flow<Int>
 }
 
 class ResultLocalDataSourceImpl @Inject constructor(
@@ -32,5 +34,8 @@ class ResultLocalDataSourceImpl @Inject constructor(
         return withContext(Dispatchers.IO) {
             dao.getTotalXp()
         }
+    }
+    override fun observeTotalXp(): Flow<Int> {
+        return dao.observeTotalXp()
     }
 }
