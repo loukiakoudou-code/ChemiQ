@@ -9,6 +9,7 @@ import com.lkountoura.chemiq.database.dao.PeriodicDao
 import com.lkountoura.chemiq.database.dao.QuestionDao
 import com.lkountoura.chemiq.database.dao.QuizSelectionsDao
 import com.lkountoura.chemiq.database.dao.ResultDao
+import com.lkountoura.chemiq.database.dao.SettingsDao
 import com.lkountoura.chemiq.database.entities.ElementEntity
 import com.lkountoura.chemiq.database.entities.EquationEntity
 import com.lkountoura.chemiq.database.entities.GameResultEntity
@@ -16,6 +17,7 @@ import com.lkountoura.chemiq.database.entities.MatchPairEntity
 import com.lkountoura.chemiq.database.entities.PeriodicQuestionEntity
 import com.lkountoura.chemiq.database.entities.QuestionEntity
 import com.lkountoura.chemiq.database.entities.ReviewQuestionEntity
+import com.lkountoura.chemiq.database.entities.SettingsEntity
 import com.lkountoura.chemiq.database.entities.XpEntity
 
 @Database(
@@ -29,8 +31,9 @@ import com.lkountoura.chemiq.database.entities.XpEntity
         EquationEntity::class,
         ElementEntity::class,
         PeriodicQuestionEntity::class,
+        SettingsEntity::class,
 
-    ], version = 7, exportSchema = false
+    ], version = 8, exportSchema = false
 )
 abstract class ChemiqDatabase : RoomDatabase() {
     abstract fun unitDao(): QuizSelectionsDao
@@ -40,4 +43,5 @@ abstract class ChemiqDatabase : RoomDatabase() {
 
     abstract fun equationDao(): EquationDao
     abstract fun periodicDao(): PeriodicDao
+    abstract fun settingsDao(): SettingsDao
 }

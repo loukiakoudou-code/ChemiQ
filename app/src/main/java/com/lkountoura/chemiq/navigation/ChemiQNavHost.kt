@@ -12,6 +12,7 @@ import com.lkountoura.chemiq.navigation.routes.PeriodicTable
 import com.lkountoura.chemiq.navigation.routes.Question
 import com.lkountoura.chemiq.navigation.routes.Results
 import com.lkountoura.chemiq.navigation.routes.Review
+import com.lkountoura.chemiq.navigation.routes.Settings
 import com.lkountoura.chemiq.navigation.routes.TimeAttack
 import com.lkountoura.chemiq.navigation.routes.TopicSelect
 import com.lkountoura.chemiq.ui.screen.BalancingScreen
@@ -22,6 +23,7 @@ import com.lkountoura.chemiq.ui.screen.QuestionScreen
 import com.lkountoura.chemiq.ui.screen.QuizSelectionScreen
 import com.lkountoura.chemiq.ui.screen.ResultScreen
 import com.lkountoura.chemiq.ui.screen.ReviewScreen
+import com.lkountoura.chemiq.ui.screen.SettingsScreen
 import com.lkountoura.chemiq.ui.screen.TimeAttackScreen
 import com.lkountoura.chemiq.viewmodel.BalancingNavigation
 import com.lkountoura.chemiq.viewmodel.HomeNavigation
@@ -80,6 +82,9 @@ fun ChemiQNavHost(
                     }
                 }
             )
+        }
+        composable<Settings> {
+            SettingsScreen()
         }
 
         composable<TopicSelect> {

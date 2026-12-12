@@ -35,6 +35,10 @@ import com.lkountoura.chemiq.data.repository.result.ResultLocalDataSource
 import com.lkountoura.chemiq.data.repository.result.ResultLocalDataSourceImpl
 import com.lkountoura.chemiq.data.repository.result.ResultRepository
 import com.lkountoura.chemiq.data.repository.result.ResultRepositoryImpl
+import com.lkountoura.chemiq.data.repository.settings.SettingsLocalDataSource
+import com.lkountoura.chemiq.data.repository.settings.SettingsLocalDataSourceImpl
+import com.lkountoura.chemiq.data.repository.settings.SettingsRepository
+import com.lkountoura.chemiq.data.repository.settings.SettingsRepositoryImpl
 import com.lkountoura.chemiq.usecase.equationUseCase.CalculateAtomsUseCase
 import com.lkountoura.chemiq.usecase.equationUseCase.CalculateAtomsUseCaseImpl
 import com.lkountoura.chemiq.usecase.equationUseCase.FetchEquationsUseCase
@@ -79,6 +83,12 @@ import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCaseImpl
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCaseImpl
+import com.lkountoura.chemiq.usecase.settingsUseCase.ObserveSettingsUseCase
+import com.lkountoura.chemiq.usecase.settingsUseCase.ObserveSettingsUseCaseImpl
+import com.lkountoura.chemiq.usecase.settingsUseCase.ResetProgressUseCase
+import com.lkountoura.chemiq.usecase.settingsUseCase.ResetProgressUseCaseImpl
+import com.lkountoura.chemiq.usecase.settingsUseCase.StoreSettingsUseCase
+import com.lkountoura.chemiq.usecase.settingsUseCase.StoreSettingsUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -323,5 +333,35 @@ abstract class FeatureBindsModule {
     abstract fun bindObservePeriodicQuestionsUseCase(
         observePeriodicQuestionsUseCaseImpl: ObservePeriodicQuestionsUseCaseImpl
     ): ObservePeriodicQuestionsUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindSettingsRepository(
+        settingsRepositoryImpl: SettingsRepositoryImpl
+    ): SettingsRepository
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindSettingsLocalDataSource(
+        settingsLocalDataSourceImpl: SettingsLocalDataSourceImpl
+    ): SettingsLocalDataSource
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObserveSettingsUseCase(
+        observeSettingsUseCaseImpl: ObserveSettingsUseCaseImpl
+    ): ObserveSettingsUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindStoreSettingsUseCase(
+        storeSettingsUseCaseImpl: StoreSettingsUseCaseImpl
+    ): StoreSettingsUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindResetProgressUseCase(
+        resetProgressUseCaseImpl: ResetProgressUseCaseImpl
+    ): ResetProgressUseCase
 
 }

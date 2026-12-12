@@ -8,6 +8,7 @@ import com.lkountoura.chemiq.database.dao.PeriodicDao
 import com.lkountoura.chemiq.database.dao.QuestionDao
 import com.lkountoura.chemiq.database.dao.QuizSelectionsDao
 import com.lkountoura.chemiq.database.dao.ResultDao
+import com.lkountoura.chemiq.database.dao.SettingsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,4 +44,7 @@ object DatabaseModule {
 
     @Provides
     fun providePeriodicDao(db: ChemiqDatabase): PeriodicDao = db.periodicDao()
+    
+    @Provides
+    fun provideSettingsDao(db: ChemiqDatabase): SettingsDao = db.settingsDao()
 }
