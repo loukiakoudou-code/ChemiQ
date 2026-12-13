@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lkountoura.chemiq.data.dto.EquationDTO
+import com.lkountoura.chemiq.feedback.GameFeedback
 import com.lkountoura.chemiq.navigation.routes.Balancing
 import com.lkountoura.chemiq.provider.BalancingScreenProvider
 import com.lkountoura.chemiq.ui.state.BalancingScreenState
@@ -39,6 +40,7 @@ class BalancingScreenViewModel @Inject constructor(
     val calculateAtomsUseCase: CalculateAtomsUseCase,
     val storeXpUseCase: StoreXpUseCase,
     val storeResultsUseCase: StoreResultsUseCase,
+    val gameFeedback: GameFeedback,
 ) : ViewModel() {
 
     private val _navigation = Channel<BalancingNavigation>()
@@ -169,12 +171,15 @@ class BalancingScreenViewModel @Inject constructor(
         if (isBalanced) {
             correctCount = correctCount + 1
             isWaiting = true
+            viewModelScope.launch { gameFeedback.playCorrect() }
 
             viewModelScope.launch {
                 delay(1000)
                 isWaiting = false
                 goToNextEquation()
             }
+        } else {
+            viewModelScope.launch { gameFeedback.playWrong() }
         }
 
     }
@@ -233,6 +238,11 @@ class BalancingScreenViewModel @Inject constructor(
             )
             _navigation.send(BalancingNavigation.End)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        gameFeedback.release()
     }
 
 }

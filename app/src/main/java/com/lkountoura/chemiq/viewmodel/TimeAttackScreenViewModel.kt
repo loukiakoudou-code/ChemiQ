@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.lkountoura.chemiq.feedback.GameFeedback
 import com.lkountoura.chemiq.navigation.routes.TimeAttack
 import com.lkountoura.chemiq.provider.TimeAttackScreenProvider
 import com.lkountoura.chemiq.ui.state.TimeAttackScreenState
@@ -36,6 +37,7 @@ class TimeAttackScreenViewModel @Inject constructor(
     val observeAllQuestionsUseCase: ObserveAllQuestionsUseCase,
     val storeXpUseCase: StoreXpUseCase,
     val storeResultsUseCase: StoreResultsUseCase,
+    val gameFeedback: GameFeedback,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<TimeAttack>()
 
@@ -88,7 +90,15 @@ class TimeAttackScreenViewModel @Inject constructor(
 
         updateRun(answered)
 
-
+        val isCorrect = answered.correctCount > current.correctCount
+        viewModelScope.launch {
+            if (isCorrect) {
+                gameFeedback.playCorrect()
+            } else {
+                gameFeedback.playWrong()
+            }
+        }
+        
         viewModelScope.launch {
             delay(FEEDBACK_MS)
             val latest = run ?: return@launch
@@ -125,6 +135,11 @@ class TimeAttackScreenViewModel @Inject constructor(
     private fun updateRun(newRun: TimeAttackRun) {
         run = newRun
         _uiState.update { provider.provideData(run = newRun) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        gameFeedback.release()
     }
 
     private companion object {

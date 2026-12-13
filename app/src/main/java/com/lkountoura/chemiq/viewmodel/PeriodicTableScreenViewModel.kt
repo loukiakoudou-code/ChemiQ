@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lkountoura.chemiq.data.dto.ElementDTO
 import com.lkountoura.chemiq.data.dto.PeriodicQuestionDTO
+import com.lkountoura.chemiq.feedback.GameFeedback
 import com.lkountoura.chemiq.provider.PeriodicTableScreenProvider
 import com.lkountoura.chemiq.ui.state.PeriodicTableScreenState
 import com.lkountoura.chemiq.usecase.periodicUseCase.FetchPeriodicDataUseCase
@@ -34,6 +35,7 @@ class PeriodicTableScreenViewModel @Inject constructor(
     val observePeriodicQuestionsUseCase: ObservePeriodicQuestionsUseCase,
     val storeXpUseCase: StoreXpUseCase,
     val storeResultsUseCase: StoreResultsUseCase,
+    val gameFeedback: GameFeedback,
 ) : ViewModel() {
     private val _navigation = Channel<PeriodicTableNavigation>()
     val navigation = _navigation.receiveAsFlow()
@@ -104,8 +106,10 @@ class PeriodicTableScreenViewModel @Inject constructor(
             if (isHintUsed) {
                 hintsUsed = hintsUsed + 1
             }
+            viewModelScope.launch { gameFeedback.playCorrect() }
         } else {
             wrongCount = wrongCount + 1
+            viewModelScope.launch { gameFeedback.playWrong() }
         }
         updateScreen()
     }
@@ -160,6 +164,11 @@ class PeriodicTableScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _navigation.send(PeriodicTableNavigation.Back)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        gameFeedback.release()
     }
 }
 

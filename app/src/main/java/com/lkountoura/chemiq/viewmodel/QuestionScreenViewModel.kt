@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lkountoura.chemiq.data.dto.QuestionDTO
 import com.lkountoura.chemiq.data.dto.ReviewQuestionDTO
+import com.lkountoura.chemiq.feedback.GameFeedback
 import com.lkountoura.chemiq.navigation.routes.Question
 import com.lkountoura.chemiq.provider.QuestionScreenProvider
 import com.lkountoura.chemiq.ui.state.QuestionScreenState
@@ -48,6 +49,7 @@ class QuestionScreenViewModel @Inject constructor(
     val observeAllQuestionsUseCase: ObserveAllQuestionsUseCase,
     val observeReviewQuestionsUseCase: ObserveReviewQuestionsUseCase,
     val storeReviewAnswerUseCase: StoreReviewAnswerUseCase,
+    val gameFeedback: GameFeedback,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<Question>()
     private val difficulty = route.difficulty.toIntOrNull() ?: 2
@@ -158,6 +160,14 @@ class QuestionScreenViewModel @Inject constructor(
         val questionId = answeredAttempt.currentQuestion.id
         val isCorrect = answeredAttempt.isCorrect(answeredAttempt.currentIndex) == true
 
+        viewModelScope.launch {
+            if (isCorrect) {
+                gameFeedback.playCorrect()
+            } else {
+                gameFeedback.playWrong()
+            }
+        }
+
         if (route.isReview) {
             viewModelScope.launch {
                 storeReviewAnswerUseCase.execute(
@@ -179,6 +189,7 @@ class QuestionScreenViewModel @Inject constructor(
         if (answeredAttempt.isFinished) {
             finishAttempt(answeredAttempt)
         }
+
     }
 
     private fun finishAttempt(finishedAttempt: QuizAttempt) {
@@ -251,6 +262,11 @@ class QuestionScreenViewModel @Inject constructor(
         _uiState.update {
             provider.provideData(attempt = newAttempt)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        gameFeedback.release()
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package com.lkountoura.chemiq.viewmodel
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lkountoura.chemiq.feedback.GameFeedback
 import com.lkountoura.chemiq.provider.MatchingScreenProvider
 import com.lkountoura.chemiq.ui.state.MatchingScreenState
 import com.lkountoura.chemiq.usecase.matchPairsUseCase.FetchMatchPairsUseCase
@@ -33,6 +34,7 @@ class MatchingScreenViewModel @Inject constructor(
     val observeMatchPairsUseCase: ObserveMatchPairsUseCase,
     val storeXpUseCase: StoreXpUseCase,
     val storeResultsUseCase: StoreResultsUseCase,
+    val gameFeedback: GameFeedback,
 ) : ViewModel() {
     private val _navigation = Channel<MatchingNavigation>()
     val navigation = _navigation.receiveAsFlow()
@@ -97,6 +99,14 @@ class MatchingScreenViewModel @Inject constructor(
         if (updated == current) return
         updateRound(updated)
 
+        viewModelScope.launch {
+            if (updated.isShowingWrong) {
+                gameFeedback.playWrong()
+            } else {
+                gameFeedback.playCorrect()
+            }
+        }
+
         if (updated.isShowingWrong) {
             viewModelScope.launch {
                 delay(FEEDBACK_MS)
@@ -130,6 +140,11 @@ class MatchingScreenViewModel @Inject constructor(
             delay(FEEDBACK_MS)
             _navigation.send(MatchingNavigation.End)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        gameFeedback.release()
     }
 
     private companion object {
