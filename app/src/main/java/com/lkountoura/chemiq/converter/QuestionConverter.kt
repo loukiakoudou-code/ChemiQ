@@ -32,7 +32,8 @@ class QuestionConverter {
         game: String,
         unitTitle: String?,
         difficulty: Int?,
-        answeredCount: Int
+        answeredCount: Int,
+        playedDay: Long
     ): GameResultEntity {
         return GameResultEntity.build(
             time = time,
@@ -41,7 +42,8 @@ class QuestionConverter {
             game = game,
             unitTitle = unitTitle,
             difficulty = difficulty,
-            answeredCount = answeredCount
+            answeredCount = answeredCount,
+            playedDay = playedDay
         )
     }
 }

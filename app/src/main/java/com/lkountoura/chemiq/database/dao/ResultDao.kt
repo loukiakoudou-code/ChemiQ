@@ -18,4 +18,7 @@ interface ResultDao {
 
     @Query("SELECT COALESCE(SUM(xpEarned), 0) FROM xp")
     fun observeTotalXp(): Flow<Int>
+
+    @Query("SELECT * FROM gameResult ORDER BY id ASC")
+    fun observeAllResults(): Flow<List<GameResultEntity>>
 }

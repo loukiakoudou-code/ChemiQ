@@ -33,7 +33,7 @@ import com.lkountoura.chemiq.database.entities.XpEntity
         PeriodicQuestionEntity::class,
         SettingsEntity::class,
 
-    ], version = 8, exportSchema = false
+    ], version = 9, exportSchema = false
 )
 abstract class ChemiqDatabase : RoomDatabase() {
     abstract fun unitDao(): QuizSelectionsDao

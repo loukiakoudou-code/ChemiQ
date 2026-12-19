@@ -7,6 +7,7 @@ data class GameResultDTO(
     val game: String,
     val unitTitle: String?,
     val difficulty: Int?,
-    val answeredCount: Int?
+    val answeredCount: Int?,
+    val playedDay: Long,
 )
 

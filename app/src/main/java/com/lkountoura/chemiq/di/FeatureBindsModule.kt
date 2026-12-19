@@ -79,6 +79,8 @@ import com.lkountoura.chemiq.usecase.quizSelectionsUseCase.ObserveUnitsUseCaseIm
 import com.lkountoura.chemiq.usecase.quizSelectionsUseCase.StoreUnitsUseCaseImpl
 import com.lkountoura.chemiq.usecase.resultUseCase.GetXpUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.GetXpUseCaseImpl
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveAllResultsUseCase
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveAllResultsUseCaseImpl
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveResultUseCaseImpl
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCase
@@ -363,5 +365,11 @@ abstract class FeatureBindsModule {
     abstract fun bindResetProgressUseCase(
         resetProgressUseCaseImpl: ResetProgressUseCaseImpl
     ): ResetProgressUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObserveAllResultsUseCase(
+        observeAllResultsUseCaseImpl: ObserveAllResultsUseCaseImpl
+    ): ObserveAllResultsUseCase
 
 }

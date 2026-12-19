@@ -13,7 +13,8 @@ data class GameResultEntity(
     val game: String,
     val unitTitle: String?,
     val difficulty: Int?,
-    val answeredCount: Int?
+    val answeredCount: Int?,
+    val playedDay: Long,
 ) {
     companion object {
         fun build(
@@ -23,7 +24,8 @@ data class GameResultEntity(
             game: String,
             unitTitle: String?,
             difficulty: Int?,
-            answeredCount: Int
+            answeredCount: Int,
+            playedDay: Long,
         ): GameResultEntity =
             GameResultEntity(
                 time = time,
@@ -32,7 +34,8 @@ data class GameResultEntity(
                 game = game,
                 unitTitle = unitTitle,
                 difficulty = difficulty,
-                answeredCount = answeredCount
+                answeredCount = answeredCount,
+                playedDay = playedDay
             )
     }
 }

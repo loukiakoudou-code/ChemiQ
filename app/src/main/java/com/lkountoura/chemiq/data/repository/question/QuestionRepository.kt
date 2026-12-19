@@ -29,8 +29,9 @@ interface QuestionRepository {
         game: String,
         unitTitle: String?,
         difficulty: Int? = null,
-        answeredCount: Int
-    )
+        answeredCount: Int,
+
+        )
 
     suspend fun storeXp(xpEarned: Int)
 
@@ -106,7 +107,8 @@ class QuestionRepositoryImpl @Inject constructor(
             game = game,
             unitTitle = unitTitle,
             difficulty = difficulty,
-            answeredCount = answeredCount
+            answeredCount = answeredCount,
+            playedDay = today()
         )
 
         localDataSource.storeResults(gameResultEntity)

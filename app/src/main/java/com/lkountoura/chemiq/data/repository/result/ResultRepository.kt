@@ -14,6 +14,7 @@ interface ResultRepository {
     suspend fun getXp(): XpDTO
 
     fun observeTotalXp(): Flow<Int>
+    fun observeAllResults(): Flow<List<GameResultDTO>>
 }
 
 class ResultRepositoryImpl @Inject constructor(
@@ -38,5 +39,15 @@ class ResultRepositoryImpl @Inject constructor(
 
     override fun observeTotalXp(): Flow<Int> {
         return localDataSource.observeTotalXp()
+    }
+
+    override fun observeAllResults(): Flow<List<GameResultDTO>> {
+        val dtoConverter = ResultDTOConverter()
+
+        return localDataSource.observeAllResults().map { entities ->
+            entities.map { entity ->
+                dtoConverter.convert(entity)
+            }
+        }
     }
 }

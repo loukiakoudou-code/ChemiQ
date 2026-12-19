@@ -15,7 +15,8 @@ class ResultDTOConverter {
             game = entity.game,
             unitTitle = entity.unitTitle,
             difficulty = entity.difficulty,
-            answeredCount = entity.answeredCount
+            answeredCount = entity.answeredCount,
+            playedDay = entity.playedDay
         )
     }
 }

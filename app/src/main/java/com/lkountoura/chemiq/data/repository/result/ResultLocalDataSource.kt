@@ -15,6 +15,7 @@ interface ResultLocalDataSource {
     suspend fun getTotalXp(): Int
 
     fun observeTotalXp(): Flow<Int>
+    fun observeAllResults(): Flow<List<GameResultEntity>>
 }
 
 class ResultLocalDataSourceImpl @Inject constructor(
@@ -35,7 +36,12 @@ class ResultLocalDataSourceImpl @Inject constructor(
             dao.getTotalXp()
         }
     }
+
     override fun observeTotalXp(): Flow<Int> {
         return dao.observeTotalXp()
+    }
+
+    override fun observeAllResults(): Flow<List<GameResultEntity>> {
+        return dao.observeAllResults()
     }
 }
