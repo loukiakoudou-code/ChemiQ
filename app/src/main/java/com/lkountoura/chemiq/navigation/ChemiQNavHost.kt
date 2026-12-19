@@ -9,29 +9,35 @@ import com.lkountoura.chemiq.navigation.routes.Balancing
 import com.lkountoura.chemiq.navigation.routes.Home
 import com.lkountoura.chemiq.navigation.routes.Matching
 import com.lkountoura.chemiq.navigation.routes.PeriodicTable
+import com.lkountoura.chemiq.navigation.routes.Progress
 import com.lkountoura.chemiq.navigation.routes.Question
 import com.lkountoura.chemiq.navigation.routes.Results
 import com.lkountoura.chemiq.navigation.routes.Review
 import com.lkountoura.chemiq.navigation.routes.Settings
+import com.lkountoura.chemiq.navigation.routes.Stats
 import com.lkountoura.chemiq.navigation.routes.TimeAttack
 import com.lkountoura.chemiq.navigation.routes.TopicSelect
 import com.lkountoura.chemiq.ui.screen.BalancingScreen
 import com.lkountoura.chemiq.ui.screen.Home.HomeScreen
 import com.lkountoura.chemiq.ui.screen.MatchingScreen
 import com.lkountoura.chemiq.ui.screen.PeriodicTableScreen
+import com.lkountoura.chemiq.ui.screen.ProgressScreen
 import com.lkountoura.chemiq.ui.screen.QuestionScreen
 import com.lkountoura.chemiq.ui.screen.QuizSelectionScreen
 import com.lkountoura.chemiq.ui.screen.ResultScreen
 import com.lkountoura.chemiq.ui.screen.ReviewScreen
 import com.lkountoura.chemiq.ui.screen.SettingsScreen
+import com.lkountoura.chemiq.ui.screen.StatsScreen
 import com.lkountoura.chemiq.ui.screen.TimeAttackScreen
 import com.lkountoura.chemiq.viewmodel.BalancingNavigation
 import com.lkountoura.chemiq.viewmodel.HomeNavigation
 import com.lkountoura.chemiq.viewmodel.MatchingNavigation
 import com.lkountoura.chemiq.viewmodel.PeriodicTableNavigation
+import com.lkountoura.chemiq.viewmodel.ProgressNavigation
 import com.lkountoura.chemiq.viewmodel.QuestionNavigation
 import com.lkountoura.chemiq.viewmodel.ResultNavigation
 import com.lkountoura.chemiq.viewmodel.ReviewNavigation
+import com.lkountoura.chemiq.viewmodel.StatsNavigation
 import com.lkountoura.chemiq.viewmodel.TimeAttackNavigation
 
 
@@ -85,6 +91,25 @@ fun ChemiQNavHost(
         }
         composable<Settings> {
             SettingsScreen()
+        }
+        composable<Progress> {
+            ProgressScreen(
+                onNavigate = { event ->
+                    if (event == ProgressNavigation.OpenStats) {
+                        navController.navigate(Stats)
+                    }
+                }
+            )
+        }
+
+        composable<Stats> {
+            StatsScreen(
+                onNavigate = { event ->
+                    if (event == StatsNavigation.Back) {
+                        navController.popBackStack()
+                    }
+                }
+            )
         }
 
         composable<TopicSelect> {

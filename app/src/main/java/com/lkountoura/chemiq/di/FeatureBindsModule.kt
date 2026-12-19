@@ -60,8 +60,6 @@ import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveAllQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveAllQuestionsUseCaseImpl
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveQuestionsUseCaseImpl
-import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsCountUseCase
-import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsCountUseCaseImpl
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsUseCase
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsUseCaseImpl
 import com.lkountoura.chemiq.usecase.questionsUseCase.StoreQuestionsUseCaseImpl
@@ -215,12 +213,6 @@ abstract class FeatureBindsModule {
     abstract fun bindStoreReviewAnswerUseCase(
         storeReviewAnswerUseCaseImpl: StoreReviewAnswerUseCaseImpl
     ): StoreReviewAnswerUseCase
-
-    @Binds
-    @ViewModelScoped
-    abstract fun bindObserveReviewQuestionsCountUseCase(
-        observeReviewQuestionsCountUseCaseImpl: ObserveReviewQuestionsCountUseCaseImpl
-    ): ObserveReviewQuestionsCountUseCase
 
     @Binds
     @ViewModelScoped

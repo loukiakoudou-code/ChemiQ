@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.lkountoura.chemiq.provider.HomeScreenProvider
 import com.lkountoura.chemiq.ui.state.HomeScreenState
 import com.lkountoura.chemiq.usecase.questionsUseCase.ObserveReviewQuestionsUseCase
+import com.lkountoura.chemiq.usecase.resultUseCase.ObserveAllResultsUseCase
 import com.lkountoura.chemiq.usecase.resultUseCase.ObserveTotalXpUseCase
+import com.lkountoura.chemiq.xp.ProgressCalculator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +38,7 @@ class HomeScreenViewModel @Inject constructor(
     private val provider: HomeScreenProvider,
     val observeReviewQuestionsUseCase: ObserveReviewQuestionsUseCase,
     val observeTotalXpUseCase: ObserveTotalXpUseCase,
+    val observeAllResultsUseCase: ObserveAllResultsUseCase,
 ) : ViewModel(), HomeScreenViewModelActions {
 
     private val _navigation = Channel<HomeNavigation>()
@@ -51,10 +54,12 @@ class HomeScreenViewModel @Inject constructor(
     private var reviewCount = 0
     private var reviewTodayCount = 0
     private var totalXp = 0
+    private var streak = 0
 
     init {
         observeReviewQuestionsCount()
         observeTotalXp()
+        observeStreak()
     }
 
     private fun observeReviewQuestionsCount() {
@@ -84,12 +89,22 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    private fun observeStreak() {
+        viewModelScope.launch {
+            observeAllResultsUseCase.execute().collect { results ->
+                streak = ProgressCalculator.currentStreak(results, ProgressCalculator.today())
+                updateScreen()
+            }
+        }
+    }
+
     private fun updateScreen() {
         _uiState.update { oldState ->
             provider.provideData(
                 reviewQuestionsCount = reviewCount,
                 reviewTodayCount = reviewTodayCount,
-                totalXp = totalXp
+                totalXp = totalXp,
+                streak = streak
             ).copy(
                 isBottomSheetOpen = oldState.isBottomSheetOpen,
                 difficultySheetState = oldState.difficultySheetState

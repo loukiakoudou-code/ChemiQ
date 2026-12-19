@@ -48,12 +48,13 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(Color(0xFFF5F4FA))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)
     ) {
         Text(
             text = "Ρυθμίσεις",
             color = Color(0xFF16132B),
-            fontSize = 28.sp,
+            fontSize = 24.sp,
+            lineHeight = 30.sp,
             fontWeight = FontWeight.Bold
         )
 

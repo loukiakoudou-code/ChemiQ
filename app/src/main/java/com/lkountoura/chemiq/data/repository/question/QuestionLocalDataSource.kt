@@ -24,7 +24,6 @@ interface QuestionLocalDataSource {
 
     suspend fun storeReviewQuestion(reviewQuestion: ReviewQuestionEntity)
 
-    fun observeReviewQuestionsCount(): Flow<Int>
 
     fun observeAllQuestions(): Flow<List<QuestionEntity>>
 
@@ -69,10 +68,6 @@ class QuestionLocalDataSourceImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             dao.storeReviewQuestion(reviewQuestion)
         }
-    }
-
-    override fun observeReviewQuestionsCount(): Flow<Int> {
-        return dao.observeReviewQuestionsCount()
     }
 
     override fun observeAllQuestions(): Flow<List<QuestionEntity>> {

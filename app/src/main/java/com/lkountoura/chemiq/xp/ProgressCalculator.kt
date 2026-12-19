@@ -105,4 +105,45 @@ object ProgressCalculator {
             listOf("quiz", "timeAttack", "periodic", "balancing", "matching")
         )
     }
+
+    fun resultsOfGame(results: List<GameResultDTO>, game: String): List<GameResultDTO> {
+        val gameResults = mutableListOf<GameResultDTO>()
+
+        for (result in results) {
+            if (result.game == game) {
+                gameResults.add(result)
+            }
+        }
+
+        return gameResults
+    }
+
+    fun bestCorrect(results: List<GameResultDTO>): Int {
+        var best = 0
+
+        for (result in results) {
+            if (result.correctAnswers > best) {
+                best = result.correctAnswers
+            }
+        }
+
+        return best
+    }
+
+    fun fewestMistakes(results: List<GameResultDTO>): Int? {
+        var fewest: Int? = null
+
+        for (result in results) {
+            val answered = result.answeredCount
+            if (answered != null) {
+                val mistakes = answered - result.correctAnswers
+                val currentFewest = fewest
+                if (currentFewest == null || mistakes < currentFewest) {
+                    fewest = mistakes
+                }
+            }
+        }
+
+        return fewest
+    }
 }

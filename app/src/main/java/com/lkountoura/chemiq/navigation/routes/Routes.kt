@@ -38,4 +38,7 @@ data class Balancing(val difficulty: Int)
 object Matching
 
 @Serializable
+object Stats
+
+@Serializable
 object TimeAttack

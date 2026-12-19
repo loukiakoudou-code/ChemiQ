@@ -9,7 +9,7 @@ import com.lkountoura.chemiq.database.entities.ReviewQuestionEntity
 import com.lkountoura.chemiq.database.entities.XpEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.TimeZone
+import com.lkountoura.chemiq.xp.ProgressCalculator
 import javax.inject.Inject
 
 interface QuestionRepository {
@@ -35,7 +35,6 @@ interface QuestionRepository {
 
     suspend fun storeXp(xpEarned: Int)
 
-    fun observeReviewQuestionsCount(): Flow<Int>
 
     fun observeAllQuestions(): Flow<List<QuestionDTO>>
     fun observeReviewQuestions(): Flow<List<ReviewQuestionDTO>>
@@ -78,16 +77,11 @@ class QuestionRepositoryImpl @Inject constructor(
                 game = game,
                 questionId = questionId,
                 box = 1,
-                nextReviewDay = today()
+                nextReviewDay = ProgressCalculator.today()
             )
         )
     }
 
-    private fun today(): Long {
-        val now = System.currentTimeMillis()
-        val offset = TimeZone.getDefault().getOffset(now)
-        return (now + offset) / 86_400_000
-    }
 
     override suspend fun storeResults(
         time: Long?,
@@ -108,7 +102,7 @@ class QuestionRepositoryImpl @Inject constructor(
             unitTitle = unitTitle,
             difficulty = difficulty,
             answeredCount = answeredCount,
-            playedDay = today()
+            playedDay = ProgressCalculator.today()
         )
 
         localDataSource.storeResults(gameResultEntity)
@@ -119,9 +113,6 @@ class QuestionRepositoryImpl @Inject constructor(
     }
 
 
-    override fun observeReviewQuestionsCount(): Flow<Int> {
-        return localDataSource.observeReviewQuestionsCount()
-    }
 
 
     override fun observeAllQuestions(): Flow<List<QuestionDTO>> {
@@ -138,7 +129,7 @@ class QuestionRepositoryImpl @Inject constructor(
             .map { reviewQuestions ->
                 dtoConverter.convertReviewQuestions(
                     reviewEntities = reviewQuestions,
-                    today = today()
+                    today = ProgressCalculator.today()
                 )
             }
     }
@@ -171,7 +162,7 @@ class QuestionRepositoryImpl @Inject constructor(
                 game = game,
                 questionId = questionId,
                 box = newBox,
-                nextReviewDay = today() + days
+                nextReviewDay = ProgressCalculator.today() + days
             )
         )
     }

@@ -22,7 +22,8 @@ class HomeScreenProvider @Inject constructor() {
     fun provideData(
         reviewQuestionsCount: Int = 0,
         reviewTodayCount: Int = 0,
-        totalXp: Int = 0
+        totalXp: Int = 0,
+        streak: Int = 0
     ): HomeScreenState.Data {
 
         val quiz = GameTabState(tag = "quiz").setGameState(
@@ -64,12 +65,21 @@ class HomeScreenProvider @Inject constructor() {
             iconColor = Color(0xFFE8478B),
             icon = R.drawable.ic_link,
         )
+        var seriDaysText = "$streak μέρες"
+        if (streak == 1) {
+            seriDaysText = "1 μέρα"
+        }
+
+        var helpText = "Καλώς ήρθες πίσω!"
+        if (streak == 0) {
+            helpText = "Ξεκίνα ένα νέο σερί σήμερα!"
+        }
 
         return HomeScreenState.Data(
             headerState = HeaderState(
                 text = "Χημεία Α' Λυκείου",
-                helpText = "Καλώς ήρθες πίσω!", // να διορθωθεί ανάλογα με το seridays
-                seriDays = "5 μέρες" //να διορθωθεί, θα το παίρνουμε από το json
+                helpText = helpText,
+                seriDays = seriDaysText
             ),
             levelCardState = provideLevelCardState(totalXp),
             gamePanelState = GamePanelState(

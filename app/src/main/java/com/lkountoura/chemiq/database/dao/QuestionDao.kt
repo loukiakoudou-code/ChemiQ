@@ -34,9 +34,6 @@ interface QuestionDao {
     @Query("SELECT * FROM question")
     fun observeAllQuestions(): Flow<List<QuestionEntity>>
 
-    @Query("SELECT COUNT(*) FROM review_question")
-    fun observeReviewQuestionsCount(): Flow<Int>
-
     @Query("SELECT * FROM review_question")
     fun observeReviewQuestions(): Flow<List<ReviewQuestionEntity>>
 }
